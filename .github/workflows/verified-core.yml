@@ -28,7 +28,7 @@ jobs:
       - name: Build pinned extraction toolchain
         env:
           PYTHON_BIN: python
-          CI: "1"
+          CI: "true"
         run: bash scripts/bootstrap-extraction.sh
       - name: Check Rust, Python conformance and policy specification
         env:
