@@ -53,6 +53,7 @@ jobs:
           artifacts/installed/bin/python -m pip install --no-deps artifacts/wheels/*.whl
           PYTHONPATH="$PWD/reference/formalspecgen-integration" python -m pytest --no-cov -q --junitxml=artifacts/boundary-tests.xml integration/tests/test_claim_core.py tests/test_extraction_identity.py
           FSG_TEST_INSTALLED=1 artifacts/installed/bin/python tests/native_integration.py
+          artifacts/installed/bin/python tests/coverage_mutations.py
           python scripts/qualification.py
       - name: Preserve revision-bound qualification observations
         if: always()

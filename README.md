@@ -63,9 +63,13 @@ FSG_TEST_INSTALLED=1 artifacts/installed/bin/python tests/native_integration.py
 ```
 
 Use Maturin 1.17.0. Tests cover 20,160 finite-domain Python/Rust comparisons,
-20,184 real installed-extension normalization cases, and 31 ABI/identity boundary
-tests. The integration test checks imports from the fresh installation prefix.
+20,184 installed-extension normalization cases (19,872 distinct native inputs),
+20,160 direct installed-extension cases covering the full finite domain, 40 raw
+observation regressions, and 31 ABI/identity boundary tests. Deliberate installed
+ABI and shared-normalizer mutations must be detected. The integration test checks
+imports from the fresh installation prefix.
 These tests provide conformance evidence; they do not prove the ABI or normalizer.
+See `verification/NORMALIZATION.md` for the inherited malformed-value semantics.
 
 ## CI and evidence
 

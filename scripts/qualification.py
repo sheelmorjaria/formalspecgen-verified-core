@@ -20,6 +20,10 @@ def main():
     differential=json.loads((artifacts/'differential.json').read_text())
     native=json.loads((artifacts/'native-integration.json').read_text())
     extraction=json.loads((artifacts/'extraction.json').read_text())
+    mutations=json.loads((artifacts/'coverage-mutations.json').read_text())
+    if mutations.get('detected') != 2 or set(mutations.get('mutations',[])) != {
+            'installed_input_hidden_by_normalization','shared_raw_normalization_change'}:
+        raise ValueError('coverage discrepancy detectors were not exercised')
     if differential['normalized_cases'] != 20160 or differential['mismatches'] != 0:
         raise ValueError('differential gate incomplete')
     if differential['python_policy_sha256'] != digest(REFERENCE/'pipeline/verification_policy.py'):
@@ -29,6 +33,13 @@ def main():
     if (native['cases'] != 20184 or native['native_calls'] != 20184
             or native['mismatches'] != 0 or native.get('installed_wheel_test') is not True):
         raise ValueError('installed-native integration gate incomplete')
+    if (native.get('schema') != 'fsg-native-integration-v2'
+            or native.get('normalization_unique_native_inputs') != 19872
+            or native.get('direct_native_cases') != 20160
+            or native.get('direct_unique_native_inputs') != 20160
+            or native.get('raw_observation_cases') != 40
+            or native.get('total_successful_native_calls') != 40384):
+        raise ValueError('installed ABI coverage or raw-observation regressions incomplete')
     expected=json.loads((ROOT/'verification/extraction-manifest.json').read_text())
     for field in ('source_sha256','generated_sha256','toolchain'):
         if extraction[field] != expected[field]:
@@ -64,7 +75,7 @@ def main():
         raise ValueError('FormalSpecGen reference identity mismatch')
     files+=sorted((ROOT/'verification/extracted/Generated').glob('*.lean'))
     files+=sorted((artifacts/'wheels').glob('*.whl'))
-    files+=[artifacts/p for p in ('differential.json','native-integration.json','extraction.json','axioms.log','boundary-tests.xml')]
+    files+=[artifacts/p for p in ('differential.json','native-integration.json','extraction.json','axioms.log','boundary-tests.xml','coverage-mutations.json')]
     report={'schema':'fsg-verified-core-qualification-v1','revision':revision,
         'tree':subprocess.check_output(['git','rev-parse','HEAD^{tree}'],cwd=ROOT,text=True).strip(),
         'dirty_tracked_tree':dirty,'ci_qualified':ci,'run_id':os.environ.get('GITHUB_RUN_ID'),
