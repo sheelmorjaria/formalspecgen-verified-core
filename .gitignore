@@ -1,0 +1,10 @@
+/target/
+/python/target/
+/verification/lean/.lake/
+/verification/extracted/.lake/
+/artifacts/
+/tools
+/reference
+/.venv
+__pycache__/
+.pytest_cache/

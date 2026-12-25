@@ -1,0 +1,12 @@
+[build-system]
+requires = ["maturin==1.17.0"]
+build-backend = "maturin"
+
+[project]
+name = "fsg-verified-claims"
+version = "0.1.0"
+requires-python = ">=3.10"
+description = "Optional native normalized claim decision core for FormalSpecGen"
+
+[tool.maturin]
+module-name = "fsg_verified_claims"

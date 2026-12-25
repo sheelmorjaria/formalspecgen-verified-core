@@ -1,0 +1,6 @@
+name = "FsgClaims"
+version = "0.1.0"
+defaultTargets = ["FsgClaims"]
+
+[[lean_lib]]
+name = "FsgClaims"

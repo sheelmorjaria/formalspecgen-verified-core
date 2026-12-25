@@ -1,0 +1,66 @@
+name: Verified claim core
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extraction-and-correspondence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgmp-dev bubblewrap zstd unzip
+          python -m pip install pytest pytest-cov build maturin==1.17.0
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt,clippy
+      - name: Prepare pinned FormalSpecGen baseline and proposed integration
+        run: python scripts/prepare-reference.py
+      - name: Build pinned extraction toolchain
+        env:
+          PYTHON_BIN: python
+          CI: "1"
+        run: bash scripts/bootstrap-extraction.sh
+      - name: Check Rust, Python conformance and policy specification
+        env:
+          PYTHON_BIN: python
+          LAKE_BIN: ${{ github.workspace }}/tools/lean-4.36.0-linux/bin/lake
+        run: bash scripts/check.sh
+      - name: Regenerate Rust semantics and prove correspondence
+        env:
+          PYTHON_BIN: python
+          LAKE_BIN: ${{ github.workspace }}/tools/lean-4.36.0-linux/bin/lake
+        run: bash scripts/check-extraction.sh
+      - name: Install both wheels and exercise production normalization
+        run: |
+          maturin build --locked --release --manifest-path python/Cargo.toml --out artifacts/wheels
+          python -m build reference/formalspecgen-integration --wheel --outdir "$PWD/artifacts/wheels"
+          python -m venv artifacts/installed
+          artifacts/installed/bin/python -m pip install --no-deps artifacts/wheels/*.whl
+          PYTHONPATH="$PWD/reference/formalspecgen-integration" python -m pytest --no-cov -q --junitxml=artifacts/boundary-tests.xml integration/tests/test_claim_core.py tests/test_extraction_identity.py
+          FSG_TEST_INSTALLED=1 artifacts/installed/bin/python tests/native_integration.py
+          python scripts/qualification.py
+      - name: Preserve revision-bound qualification observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-claims-${{ github.sha }}
+          path: |
+            artifacts/*.json
+            artifacts/*.log
+            artifacts/*.llbc
+            artifacts/*.xml
+            artifacts/wheels/*.whl
+            verification/extraction-manifest.json
+            verification/extracted/Generated/*.lean
+          retention-days: 90
+          if-no-files-found: error

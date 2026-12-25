@@ -1,0 +1,25 @@
+{
+  "schema": "fsg-claims-extraction-v1",
+  "source_sha256": {
+    "src/lib.rs": "e88e6d0446bb798f1b414ed9394f1e244f917494eb9b0e2c486a39e2e44a5cdc",
+    "Cargo.toml": "02c524509b9c3825454f2c047a96359d4d1826af80d9cb2a318f1cfe3f61d3c6",
+    "Cargo.lock": "28cc570e95d70bf7258d99b99e946ebcc5d3955e2284164817af65babe82563c",
+    "verification/toolchain-pins.json": "e7a8a65e7d9c135b90adb3f39f08e8ba84486fa22078372176554a9dcc3db236"
+  },
+  "generated_sha256": {
+    "FsgClaims.lean": "5fe27a17b12d923e8b3829861fa21c53e2acd8bf52708cbe95f28f369d2118e6"
+  },
+  "toolchain": {
+    "schema": "fsg-extraction-toolchain-v1",
+    "aeneas": "e70d34ee2348bcac07f69e6ae5b0c874781d2965",
+    "charon": "bea3fcc27f625ee05ffe2a1acd1d761e8d2f32b9",
+    "charon_rust": "nightly-2026-11-25",
+    "lean": "v4.36.0",
+    "ocaml": "5.3.0",
+    "opam": "2.6.1",
+    "opam_sha256": "b533d393a6967150d6ef41cb3d71e147e93ecbabeb59e921aa412c0ae79ebe3d",
+    "lean_archive_sha256": "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb",
+    "maturin": "1.17.0"
+  },
+  "scope": "decide and reachable dependencies; library only; default Rust sysroot"
+}

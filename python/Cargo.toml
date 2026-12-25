@@ -1,0 +1,15 @@
+[package]
+name = "fsg-verified-claims-python"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "fsg_verified_claims"
+crate-type = ["cdylib"]
+
+[dependencies]
+fsg-claims = { path = ".." }
+pyo3 = { version = "=0.30.1", features = ["extension-module", "abi3-py310"] }
+
+[workspace]

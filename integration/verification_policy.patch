@@ -1,0 +1,36 @@
+diff --git a/pipeline/verification_policy.py b/pipeline/verification_policy.py
+index 039934f..409525e 100644
+--- a/pipeline/verification_policy.py
++++ b/pipeline/verification_policy.py
+@@ -14,6 +14,7 @@ from dataclasses import dataclass
+ from typing import Any
+ 
+ from .verify import classify, has_dropped_vc
++from .claim_core import native_decision
+ 
+ 
+ _PROOF_CLAIM = {
+@@ -177,6 +178,23 @@ def decide_verification(*, tool: str, mode: str, exit_code: int,
+         decided_claim = "NO_PROOF"
+         request_satisfied = False
+ 
++    # Preserve the established policy while qualifying the optional native core.
++    # Any present-but-broken core or disagreement invalidates the evidence.
++    try:
++        native = native_decision(
++            tool=normalized_tool, mode=normalized_mode, status=semantic_status,
++            completeness=decided_obligations_complete, completed=tool_completed,
++            dropped=dropped, consistent=evidence_consistent,
++            prior_allows=prior_request_satisfied is not False,
++            backend_no_proof=claim == "NO_PROOF")
++        if native is not None:
++            if native != (decided_claim, request_satisfied):
++                raise ValueError("native claim policy disagrees with reference policy")
++            decided_claim, request_satisfied = native
++    except Exception:
++        contradictions.append("native claim policy unavailable, invalid, or inconsistent")
++        decided_claim, request_satisfied, evidence_consistent = "NO_PROOF", False, False
++
+     return VerificationDecision(
+         tool=normalized_tool,
+         mode=normalized_mode,
